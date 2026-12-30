@@ -1,31 +1,36 @@
 # AutoPulse
 
-Would you expand a software rollout if 982 out of 1,000 vehicles updated successfully? I built AutoPulse to put the failed updates, open blockers and the decision to proceed in one review.
+AutoPulse is a local workspace for reviewing vehicle software releases. Product and QA teams can inspect rollout issues, prioritize fixes and record the decision to expand or hold a release.
 
-[Read my decision](docs/PORTFOLIO_CASE_STUDY.md) · [Product brief](docs/PRODUCT_BRIEF.md) · [Pilot plan](docs/VALIDATION_AND_GTM.md)
+In the [sample review](docs/PORTFOLIO_CASE_STUDY.md), 982 of 1,000 updates succeeded. The decision depends on what happened to the other 18 vehicles and whether any blockers remain open.
 
-## Run on Windows
+![AutoPulse dashboard with sample fleet data](docs/dashboard-preview.png)
 
-Open PowerShell in this folder. Use Python 3.11 and choose two different passwords.
+## Start locally
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:AUTOPULSE_EDITOR_PASSWORD="replace-with-a-strong-unique-password"
-$env:AUTOPULSE_VIEWER_PASSWORD="replace-with-another-strong-password"
-.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8000
+Use Python 3.11 in a virtual environment. From the repository root, install the dependencies.
+
+```sh
+python -m pip install -r requirements.txt
 ```
 
-Open http://127.0.0.1:8000 and sign in as editor or viewer. A fresh database seeds only synthetic opportunities; interviews, pilot trials, feedback and release records are empty. To keep separate demos, set `AUTOPULSE_DB` to a different file path before starting. No API key required. The `analytics` route retains the Phase 2 dashboard, `legacy` retains the Phase 3 interface, and `/docs` is API documentation. Use only sanitized demo content in static assets.
+Set `AUTOPULSE_EDITOR_PASSWORD` and `AUTOPULSE_VIEWER_PASSWORD` to different private values in the current shell. Keep them out of version control. Start the API and dashboard together.
 
-## Model reproduction (optional)
-Run these scripts in order. `python train.py`, `python advanced.py`, `python complaints.py`, `python build.py`. These scripts reproduce the original offline pipelines and Phase 2 dashboard. Existing workspace opportunity records are not replaced when data files are regenerated. See model-notes.md for original limitations. Public complaint importer requires internet; it was not live-tested here. Review and redact data before using it. The ML benchmark, sensitivity and anomaly data are precomputed; no live model serving or field validation.
+```sh
+python -m uvicorn server:app --host 127.0.0.1 --port 8000
+```
 
-## Test and deploy
-Install `python -m pip install -r requirements-dev.txt` and run `python -m pytest -q`. `node --check web/assets/app.js` is optional if Node is installed. Dockerfile and compose.yaml support containerization. Copy `.env.example` to `.env` and set strong distinct secrets. See `docs/DEPLOYMENT.md` for hosted pilot guidance. Container runtime and live hosting have not been verified.
+Open [the workspace](http://127.0.0.1:8000) and sign in as `editor` or `viewer`. A new SQLite database starts with synthetic opportunities. Interviews, feedback, trials and release records start empty. Set `AUTOPULSE_DB` before startup to use a separate database.
 
-## Public recall records
+The optional US recall lookup sends the vehicle make, model and year to NHTSA. Public recall results stay separate from simulated fleet data. The app has no connection to vehicle controls.
 
-Open **US recall search** in the sidebar. The lookup sends make, model and year to NHTSA. The results stay separate from the simulated fleet. Verify dates and applicability before drawing conclusions.
+## Verify
 
-[Earlier model experiments](model-notes.md) and [workspace notes](workspace.md) document the previous versions.
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The API tests cover permissions, opportunity updates, release validation and pilot metrics. The dashboard uses precomputed model results.
+
+[Product brief](docs/PRODUCT_BRIEF.md) · [Pilot plan](docs/VALIDATION_AND_GTM.md) · [Model notes](model-notes.md) · [Deployment notes](docs/DEPLOYMENT.md)
